@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14532d">
+  <meta name="description" content="Personal income and expense tracker">
+  <title>My Finance</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div><h1 id="appTitle">My Finance</h1><small id="tagline">Personal money tracker</small></div>
+  <select id="language" aria-label="Language"><option value="en">English</option><option value="ta">தமிழ்</option></select>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-page="dashboard" class="active" data-i18n="dashboard">Dashboard</button>
+  <button data-page="delivery" data-i18n="delivery">Delivery Jobs</button>
+  <button data-page="records" data-i18n="records">Income / Expenses</button>
+  <button data-page="loans" data-i18n="loans">Loans</button>
+  <button data-page="reports" data-i18n="reports">Reports</button>
+  <button data-page="backup" data-i18n="backup">Backup</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+  <div class="section-head"><h2 data-i18n="overview">Overview</h2><input type="month" id="dashMonth"></div>
+  <div class="cards">
+    <article class="card"><span data-i18n="income">Income</span><strong id="dashIncome">₹0</strong></article>
+    <article class="card"><span data-i18n="expenses">Expenses</span><strong id="dashExpense">₹0</strong></article>
+    <article class="card"><span data-i18n="deliveryNet">Delivery net</span><strong id="dashDelivery">₹0</strong></article>
+    <article class="card"><span data-i18n="balance">Cash + Bank</span><strong id="dashBalance">₹0</strong></article>
+    <article class="card"><span data-i18n="loanDue">Loans outstanding</span><strong id="dashLoans">₹0</strong></article>
+    <article class="card"><span data-i18n="receivable">Money lent out</span><strong id="dashReceivable">₹0</strong></article>
+  </div>
+  <p class="notice" data-i18n="localNote">Your records are saved only in this browser on this device. They are not uploaded to GitHub.</p>
+</section>
+
+<section id="delivery" class="page">
+  <h2 data-i18n="deliveryEntry">Delivery Jobs – Daily Entry</h2>
+  <form id="deliveryForm" class="panel">
+    <div class="grid two">
+      <label><span data-i18n="date">Date</span><input type="date" id="delDate" required></label>
+      <label><span data-i18n="zomatoIncome">Zomato total income (once per day)</span><input type="number" id="zomatoIncome" min="0" step="0.01" placeholder="0"></label>
+    </div>
+    <h3 data-i18n="rapidoRides">Rapido rides – add each ride</h3>
+    <div class="grid two">
+      <label><span data-i18n="rideNo">Ride / Booking number</span><input id="rideNo" type="text" placeholder="e.g. 101"></label>
+      <label><span data-i18n="rideAmount">Ride amount (₹)</span><input id="rideAmount" type="number" min="0" step="0.01" placeholder="0"></label>
+    </div>
+    <button type="button" class="secondary" id="addRide" data-i18n="addRide">+ Add Rapido ride</button>
+    <div id="rideList" class="table-wrap"></div>
+    <div class="grid two">
+      <label><span data-i18n="startKm">Starting KM</span><input type="number" id="startKm" min="0" step="0.1"></label>
+      <label><span data-i18n="endKm">Ending KM</span><input type="number" id="endKm" min="0" step="0.1"></label>
+      <label><span data-i18n="costPerKm">Petrol cost per KM (₹)</span><input type="number" id="costPerKm" min="0" step="0.01"></label>
+      <label><span data-i18n="otherDelExp">Other delivery expenses (₹)</span><input type="number" id="otherDelExp" min="0" step="0.01" value="0"></label>
+    </div>
+    <p class="calc" id="deliveryCalc">Distance: 0 KM · Petrol: ₹0 · Net: ₹0</p>
+    <label><span data-i18n="notes">Notes</span><input id="delNotes" type="text"></label>
+    <button type="submit" data-i18n="saveDay">Save daily delivery entry</button>
+  </form>
+  <h3 data-i18n="savedDelivery">Saved delivery days</h3>
+  <div id="deliveryHistory" class="table-wrap"></div>
+</section>
+
+<section id="records" class="page">
+  <h2 data-i18n="recordsTitle">Income and Regular Expenses</h2>
+  <form id="recordForm" class="panel">
+    <div class="grid two">
+      <label><span data-i18n="type">Type</span><select id="recType"><option value="income">Income</option><option value="expense">Expense</option></select></label>
+      <label><span data-i18n="date">Date</span><input type="date" id="recDate" required></label>
+      <label><span data-i18n="category">Category</span><select id="recCategory"></select></label>
+      <label><span data-i18n="amount">Amount (₹)</span><input type="number" id="recAmount" min="0.01" step="0.01" required></label>
+    </div>
+    <label><span data-i18n="description">Description</span><input id="recDescription" type="text"></label>
+    <button type="submit" data-i18n="saveRecord">Save record</button>
+  </form>
+  <div class="panel">
+    <h3 data-i18n="manageCategories">Manage categories</h3>
+    <div class="grid two">
+      <select id="newCatType"><option value="income">Income</option><option value="expense">Expense</option></select>
+      <input id="newCategory" type="text" data-placeholder="newCategory">
+    </div>
+    <button type="button" class="secondary" id="addCategory" data-i18n="addCategory">Add category</button>
+    <div id="categoryList"></div>
+  </div>
+  <h3 data-i18n="recentRecords">Recent records</h3><div id="recordHistory" class="table-wrap"></div>
+</section>
+
+<section id="loans" class="page">
+  <h2 data-i18n="loansTitle">Borrowed and Lent Money</h2>
+  <p class="notice" data-i18n="loanNote">Loan principal is not income or expense. Only interest received/paid is counted as income/expense.</p>
+  <form id="loanForm" class="panel">
+    <div class="grid two">
+      <label><span data-i18n="loanKind">Record type</span><select id="loanKind"><option value="borrow">Money borrowed</option><option value="lend">Money lent out</option></select></label>
+      <label><span data-i18n="person">Person / Bank</span><input id="loanPerson" required></label>
+      <label><span data-i18n="principal">Principal (₹)</span><input type="number" id="loanPrincipal" min="0.01" step="0.01" required></label>
+      <label><span data-i18n="date">Date</span><input type="date" id="loanDate" required></label>
+      <label><span data-i18n="rate">Annual interest rate (%)</span><input type="number" id="loanRate" min="0" step="0.01" value="0"></label>
+      <label><span data-i18n="monthlyInterest">Monthly interest (₹, optional)</span><input type="number" id="loanMonthly" min="0" step="0.01"></label>
+    </div>
+    <button type="submit" data-i18n="saveLoan">Save loan</button>
+  </form>
+  <div id="loanHistory" class="table-wrap"></div>
+</section>
+
+<section id="reports" class="page">
+  <h2 data-i18n="reportsTitle">Reports</h2>
+  <div class="panel">
+    <label><span data-i18n="month">Month</span><input type="month" id="reportMonth"></label>
+    <button id="exportCsv" type="button" class="secondary" data-i18n="exportCsv">Export records CSV</button>
+    <div id="reportSummary"></div>
+  </div>
+</section>
+
+<section id="backup" class="page">
+  <h2 data-i18n="backupTitle">Backup and Restore</h2>
+  <div class="panel">
+    <p data-i18n="backupText">Download a backup file regularly. Keep a copy in another safe place such as Google Drive.</p>
+    <button id="backupBtn" type="button" data-i18n="downloadBackup">Download full backup</button>
+    <label class="file-label"><span data-i18n="restoreBackup">Restore from backup file</span><input type="file" id="restoreFile" accept=".json,application/json"></label>
+    <button id="restoreBtn" type="button" class="secondary" data-i18n="restoreNow">Restore selected backup</button>
+    <p class="warning" data-i18n="restoreWarning">Restore replaces the records currently stored in this browser. Take a backup first.</p>
+  </div>
+  <div class="panel">
+    <h3 data-i18n="balances">Balances</h3>
+    <div class="grid two">
+      <label><span data-i18n="cash">Cash in hand (₹)</span><input type="number" id="cashBalance" step="0.01"></label>
+      <label><span data-i18n="bank">Bank balance (₹)</span><input type="number" id="bankBalance" step="0.01"></label>
+    </div>
+    <button id="saveBalances" type="button" data-i18n="saveBalances">Save balances</button>
+  </div>
+</section>
+</main>
+<footer>My Finance · Local storage · <span id="storageStatus">Checking storage…</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
